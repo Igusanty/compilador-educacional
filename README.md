@@ -1,6 +1,6 @@
-# Compilador Educacional — Etapa 4
+# Compilador Educacional — Etapa 5
 
-Aplicação educacional com scanner e parser de um subconjunto de Python, integrados à API Flask e à interface web. Mostra tokens, árvore sintática abstrata (AST) e diagnósticos com posição. A análise semântica está prevista para a Etapa 5.
+Aplicação educacional com scanner e parser de um subconjunto de Python, integrados à API Flask e à interface web. Mostra tokens, árvore sintática abstrata (AST) e diagnósticos com posição. A análise semântica visita a AST e apresenta os nomes definidos, os tipos e os diagnósticos por caminho. Consulte o [escopo, contrato e demonstração](docs/semantica.md).
 
 - [Gramática em EBNF](docs/gramatica.md)
 - [Materiais e Métodos e roteiro de demonstração](docs/metodos-etapa4.md)
@@ -79,4 +79,4 @@ Alternativa local: `python scripts/dev_server.py` (não valida Docker). `BASE_UR
 
 ## Limitações
 
-A AST cobre a gramática documentada. A interface é navegável e mostra posições. Análise semântica, execução e avaliação com estudantes ficam para trabalhos posteriores.
+A AST cobre a gramática documentada. A interface é navegável e mostra posições. A análise não executa programas. A representação semântica ampliada está prevista para a Etapa 6.

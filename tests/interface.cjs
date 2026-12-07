@@ -99,6 +99,17 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
  });
  await test('Tokens e posições reais',async p=>{await send(p,'x = 10');await status(p,'success');assert.equal(await p.locator('#tokens tbody tr').count(),3);assert((await p.locator('#tokens').innerText()).includes('LITERAL_INTEIRO'));});
  await test('Acumula erros e mantém tokens seguintes',async p=>{await send(p,'@ x = 2 $');await status(p,'error');assert.equal(await p.locator('#erros-lexicos li').count(),2);assert.equal(await p.locator('#tokens tbody tr').count(),3);});
+ await test('Tabela semântica acompanha a atribuição e a divisão', async p => {
+  await send(p,'x=1\ny=x/2'); await status(p,'success');
+  const rows = p.locator('#simbolos tbody tr');
+  assert.equal(await rows.count(), 2);
+  assert.match(await rows.nth(1).innerText(), /y\s+float\s+global/);
+ });
+ await test('Nome indefinido mantém AST e diagnóstico semântico', async p => {
+  await send(p,'x=z'); await status(p,'error');
+  assert.equal(await p.locator('#ast').count(),1);
+  assert.match(await p.locator('#resultado').innerText(),/Linha 1, coluna 3.*NOME_SEM_ATRIBUICAO/);
+ });
  if (!failed) {
   const p=await browser.newPage({viewport:{width:1400,height:1000},deviceScaleFactor:1});await p.goto(base);
   await p.locator('#exemplo').selectOption('condicional');await p.locator('#analisar').click();await status(p,'success');

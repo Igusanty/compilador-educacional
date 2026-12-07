@@ -61,11 +61,14 @@ button.addEventListener('click', async () => {
       show('error', 'Erros léxicos encontrados', data.mensagem + ' A análise sintática não foi executada.', data);
     } else if (!syntax.sucesso) {
       show('error', 'Erro sintático encontrado', 'Os tokens foram reconhecidos. Revise a estrutura do programa.', data);
+    } else if (data.semantico?.sucesso === false) {
+      show("error", "Erro semântico encontrado", "A estrutura foi aceita. Confira a regra e a tabela de símbolos.", data);
     } else {
       show('success', 'Análise sintática concluída', 'Confira os tokens e a estrutura do programa na árvore.', data);
     }
     renderTokens(data);
     renderSyntax(syntax);
+    renderSemantics(data.semantico);
   } catch (_) {
     show('error', 'Falha de comunicação', 'Não foi possível comunicar com o servidor. Verifique a conexão e tente novamente.');
   } finally {
@@ -136,4 +139,42 @@ function renderNode(node, open = false) {
   group.append(label);
   for (const child of node.filhos) group.append(renderNode(child));
   return group;
+}
+
+function renderSemantics(semantic) {
+  const section = document.createElement('section');
+  const heading = document.createElement('h3');
+  heading.textContent = 'Análise semântica';
+  section.append(heading);
+  result.append(section);
+  if (semantic?.sucesso == null) {
+    section.append('A etapa semântica requer uma árvore sintática válida.');
+    return;
+  }
+  for (const error of semantic.erros) {
+    const message = document.createElement('p');
+    message.textContent = 'Linha ' + error.linha + ', coluna ' + error.coluna + ' · ' + error.regra + ': ' + error.mensagem;
+    section.append(message);
+  }
+  const table = document.createElement('table');
+  table.id = 'simbolos';
+  table.createCaption().textContent = 'Tabela de símbolos ao final do programa';
+  const header = table.createTHead().insertRow();
+  for (const label of ['Nome', 'Tipo', 'Escopo', 'Linha', 'Coluna', 'Valor garantido']) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const symbol of semantic.tabelaSimbolos) {
+    const row = body.insertRow();
+    for (const value of [symbol.nome, symbol.tipo, symbol.escopo, symbol.linha, symbol.coluna, symbol.inicializado ? 'Sim' : 'Não']) {
+      row.insertCell().textContent = value;
+    }
+  }
+  const wrap = document.createElement('div');
+  wrap.style.overflowX = 'auto';
+  wrap.append(table);
+  section.append(wrap);
 }

@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from werkzeug.exceptions import BadRequest, HTTPException
+from semantic_analysis import analyze_semantics
 from scanner import scan
 from syntax_analysis import analyze_syntax
 from validation import InvalidInput, validate_payload
@@ -35,7 +36,9 @@ def analisar():
     result = scan(code)
     syntax = (analyze_syntax(code, result['tokens']) if result['sucesso']
               else dict(sucesso=None, ast=None, erros=[]))
-    return jsonify(sintatico=syntax, recebido=True, etapa='lexica', codigo=code,
+    semantic = (analyze_semantics(syntax["ast"], result["tokens"]) if syntax["sucesso"]
+                else dict(sucesso=None, tabelaSimbolos=[], erros=[]))
+    return jsonify(semantico=semantic, sintatico=syntax, recebido=True, etapa='lexica', codigo=code,
         caracteres=len(code), linhas=len(code.splitlines()),
         mensagem='Tokenização concluída.' if result['sucesso'] else 'Foram encontrados erros léxicos. Os tokens válidos foram preservados.',
         **result)
